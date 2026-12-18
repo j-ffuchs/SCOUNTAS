@@ -1,0 +1,926 @@
+Preciso criar um novo sistema.
+
+Ele irá controlar o financeiro do nosso grupo escoteiro.
+
+Todos os anos a gente faz vários eventos, e os escoteiros e adultos vendem tickets do evento.
+Alguns dos eventos: Noite do Hamburguer, Feira da Amizade, Risoto do 7 de Setembro, etc.
+
+Digamos que o jovem vende 10 tickets a R$ 50 cada, ele ganha 10% (percentual configurável) sobre os tickets vendidos.
+Esse valor entra pra ele como crédito que pode ser utilizado no pagamento de custos das atividades escoteiras, acampamentos, bivaques, excurssões, etc.
+
+Depois em uma atividade, o responsável do jovem pode solicitar o uso desses créditos.
+
+- Criar o projeto dentro da pasta C:\JFF\SCOUNTAS
+- Implementar backend/frontend usando Node e React;
+- Utilizar o mesmo framework CSS do projeto DESPESAS (pasta: C:\JFF\Despesas);
+- Ter opção para modo escuro nas telas;
+
+- O banco de dados que iremos usar será o PostGreSQL
+  host: localhost:5432
+  Database: ScountaS
+  Usuário: postgres
+  Senha: [REMOVIDA]
+
+Implementar:
+
+Todas as telas de inclusão, alteração de registros utilizar uma janela modal.
+
+1) Cadastro de ramos (tabela: RAMO) (campos: ID_RAMO (PK), RAM_NOME (nome). Publicar no BD: (Fihotes, Lobinho, Escoteiro, Sênior, Pioneiro);
+
+2) Cadastro de sessões (tabela: SESSAO) (campos: ID_SESSAO (PK), SES_NOME (nome), SES_FK_RAMO (FK da tabela RAMO);
+
+3) Cadastro de associado (tabela: ASSOCIADO) (campos: ID_ASSOCIADO (PK), ASS_INSCRICAO_UEB (Nº inscrição UEB), ASS_NOME (nome), ASS_FK_SESSAO (FK da tabela SESSAO), ASS_FK_CATEGORIA (com as opções: Beneficiário, Chefe de Sessão, Assistente, Dirigente);
+
+4) Cadastro de responsável do associado (tabela: RESPONSAVEL) (campos: ID_RESPONSAVEL (PK), RES_INSCRICAO_UEB (Nº inscrição UEB), RES_NOME (nome), RES_FK_ASSOCIADO (FK da tabela ASSOCIADO);
+
+5) Cadastro de eventos (tabela: EVENTO) (campos: ID_EVENTO (PK), EVE_DESCRICAO (descrição), EVE_DATA_REAL (data da realização do evento), EVE_VALOR (valor do evento);
+
+6) Cadastro de atividades (tabela: ATIVIDADE) (campos: ID_ATIVIDADE (PK), ATI_FK_SESSAO (FK da tabela SESSAO), ATI_DESCRICAO (descrição), ATI_DATA_INI, ATI_DATA_FIN (data inicial e final da atividade), ATI_CUSTO_INDIV (custo individual);
+
+7) Lançamento de créditos (tabela: LANCREDITO) (campos: ID_LANCREDITO (PK), LCR_FK_ASSOCIADO (associado), LCR_FK_EVENTO (evento), LCR_DATA (data de lançamento, trazer do dia), 
+                                               LCR_NR_TICKETS (Nº Tickets), LCR_VALOR (buscar do cadastro do evento) LCR_VALOR_TOTAL (Valor total);
+7.1) Aqui abrir um combobox com os eventos cadastrados, e depois carregar os lançamentos de créditos equivalentes;
+7.2) Ao incluir/alterar um lançamento, informar o nº de tickets vendidos e multiplicar pelo valor do evento, ou permitir informar manualmente o valor do evento se o nr de tickets não for informado;
+
+8) Tela de Solicitação de Créditos (tabela: SOLCREDITO) (campos: ID_SOLCREDITO (PK), SCR_FK_RESPONSAVEL (FK da tabela Resposável), SCR_DATA (data solicitação), SCR_FK_ASSOCIADO (FK da tabela ASSOCIADO), 
+                                                         SCR_FK_ATIVIDADE (FK da tabela ATIVIDADE), SCR_VALOR (Valor da atividade)
+8.1) Nessa tela, após selecionar o responsável, trazer a lista de associados pertencentes a ele;
+8.2) Depois de escolher o associado, é possível saber de qual sessão ele é, trazer então a lista de atividades dessa sessão, trazer apenas as atividades com data maior ou igual que a data do dia;
+8.2) Depois de escolher a atividade, temos como saber o valor dela, então sugerir esse valor no campo SCR_VALOR;
+8.3) Se o valor da atividade for maior do que o saldo de créditos do associado, trazer o saldo;
+
+9) Esquema de login/usuários;
+9.1) Utilizar o mesmo esquema feito para o projeto DESPESAS (pasta: C:\JFF\Despesas);
+9.2) Todo usuário irá utilizar um código que é o nº da inscrição da UEB (União dos escoteiros do Brasil), então, 
+     apenas poderão se logar responsáveis e associados (que são da categoria: Chefe de Sessão, Assistente, Dirigente);
+9.3) Então, teria que ter um usuário ADMIN, e os responsáveis e associados quando forem se logar, se não tiver senha ainda, solicitar.	 
+
+
+--- ajustes 1 ----
+
+1) Cadastros de Ramos:
+1.1) Criar um campo RAM_ATIVO na tabela RAMO para indicar se está ativo e exibir na tela de cadastro e na table/grid;
+
+2) Cadastros de Sessões:
+2.1) Criar um campo SES_ATIVO na tabela SESSAO para indicar se está ativo e exibir na tela de cadastro e na table/grid;
+
+3) Cadastros de Associados:
+3.1) Criar um campo ASS_ATIVO na tabela ASSOCIADO para indicar se está ativo e exibir na tela de cadastro e na table/grid;
+
+Cadastro de Responsáveis:
+- Remover o campo associado (RES_FK_ASSOCIADO) da tabela desse cadastro;
+
+Cadastro de associados:
+- Um campo flag para indicar se o mesmo é passível de receber créditos de eventos, a princípio apenas Beneficiários podem receber créditos
+- Criar o campo ASS_FK_RESPONSAVEL (FK da tabela Resposável)
+- Quando a categoria do associado for beneficiário, habilitar o campo para informar o seu responsável;
+
+
+--- ajustes 2 ----
+
+1) Cadastro de eventos:
+- Criar o campo EVE_PERCENTUAL na tabela EVENTO;
+- Nos Lançamentos de créditos, ao buscar o percentual pro associado, ir primeiro no cadastro do evento, 
+  se estiver zerado, buscar o percentual definido na tela de "Percentual de Crédito"
+
+2) Utilizar o mesmo esquema de pesquisar/filtrar os registros da table/grid, utilizando o componente TagSearchPanel;
+   Buscar do projeto 3TonON (pasta: C:\Mabiti\Fontes\3TonON\src\shared\components\TagSearchPanel;
+   Aplicar esse componente em todas as telas de table/grid;
+   
+3) Na tela atual de Solicitação de Créditos por Ramo:
+- Remover o campo responsável (SCR_FK_RESPONSAVEL) da tabela desse cadastro;
+- Incluir o campo responsável (SCR_FK_CHEFESESSAO -> FK da tabela ASSOCIADO, filtrando somente associados com categoria "Chefe de Sessão");
+   
+3) Criar uma nova tela de Solicitação de Créditos por Ramo:
+3.1) Nessa tela, irá primeiramente solicitar o associado com categoria de "Chefe de Sessão";
+3.2) Depois informar o campo da atividade (tabela ATIVIDADES), mas somente as atividades que sejam da mesma sessão do "Chefe de Sessão"
+3.3) Depois irá carregar uma lista (table) com todos os associados que são da mesma sessão do "Chefe de Sessão";
+3.4) Trazer somente na lista o associado que tenha saldo de créditos;
+3.5) Habilitar uma coluna editável nessa lista trazendo o valor do saldo de créditos;
+3.6) Criar uma coluna do tipo checkbox editável para dizer se quer usar o crédito;
+3.7) Um botão de confirmação na tela que ao ser clicado irá gerar um registro de solicitação de crédito para cada associado valor informado maior que zero e coluna checkbox marcada.
+   
+   
+--- ajustes 3 ----   
+
+1) Na tela atual de Solicitação de Créditos por Ramo:
+1.0) Criar uma opção/botão para imprimir um Relatório de solicitação de créditos por ramo/atividade:
+1.1) Gerar uma listagem na tela de todas as solicitações de crédito feitas para o ramo/atividade;
+1.2) No cabeçalho exibindo o nome do ramo, nome da sessão, descrição da atividade e nº inscrição UEB e nome do "Chefe de Sessão" que solicitou;
+1.2) Ordenado pelo nome do associado;
+1.3) Listando com as seguintes colunas: Nº Registro UEB, Nome, Data da Solicitação, Valor.
+1.4) Totalizar o valor no final;
+1.5) Um botão na tela para imprimir o relatório.
+
+
+--- ajustes 3 ----
+
+1) Na projeto 3TonON, (pasta: C:\Mabiti\Fontes\3TonON\src\shared\components\3TonDataGrid), tem um componente 3TonDataGrid, utilizar esse componente nas grid/tables;
+1.1) Criar/ajustar um arquivo .MD e registrar que sempre que for criar uma table/grid, utilizar o componente 3TonDataGrid;    
+
+2) No relatório de Solicitação de créditos, exibir a data inicial e final da atividade atrás da sua descrição;
+
+3) No cadastro de associados, alterar o campo responsável (ASS_FK_RESPONSAVEL) para ele ser opcional;
+
+4) Na tela de Solicitação de créditos por Ramo, trazer apenas os associados ativos;
+
+5) Criar uma nova tela de Lançamento de Créditos;
+5.1) A ideia é trazer a lista, da mesma forma como na tela de Solicitação de créditos por Ramo;
+5.2) Trazer apenas os associados ativos;
+5.3) Habilitar uma coluna para informar o nº de tickets vendidos, pegar esse número e multiplicar pelo % de comissão do evento, lançar esse valor numa coluna "Valor Total", permitir alterar a coluna "Valor Total".
+
+
+--- ajustes 4 ----
+
+1) Tela de % Percentual de crédito;
+1.1) Não precisa ter table/grid ali;
+1.2) Vamos transformar ela numa tela de Configurações Gerais;
+
+2) Ao efetuar o login, preciso que:
+2.1) Todo usuário (com exceção do ADMIN) irá se logar usando o seu "Nº inscrição UEB" (campo: ASS_INSCRICAO_UEB da tabela associado), ou seja, os associado serão os usuários do sistema;
+2.1.1) Mas não permitir que associados de categoria "Beneficiário" se logen no sistema;
+2.2) Caso o usuário (USU_LOGIN) não exista, ele precisa abrir a opção para fazer o primeiro acesso informando e confirmando a sua senha (hoje não faz isso);
+2.3) Gravar no campo USU_LOGIN o valor do campo ASS_INSCRICAO_UEB da tabela de associados;
+
+3) Após um usuário se logar no sistema;
+3.1) Se ele for o ADMIN, ele terá acesso a todas as telas do sistema;
+3.2) Quando um usuário se logar usando um Nº de Inscrição UEB" de associado (campo: ASS_INSCRICAO_UEB):
+3.2.1) Se ele for um associado categoria "Dirigente" ele terá todos os acessos igual ao ADMIN possui;
+3.2.2) Se ele for um associado categoria "Chefe de sessão":
+3.2.2.1) Ao acessar a lista de associados, ele poderá ver apenas os associados que são da mesma sessão que ele (campo: ASS_FK_SESSAO);
+
+
+--- ajustes 5 ----
+
+1) Criar uma tela de Controle de usuários:
+1.1) Apenas o usuário ADMIN e usuário/associado da categoria "Dirigente" poderá ter acesso;
+1.2) Nessa tela, listar todos os usuários e ter uma opção/botão para poder alterar a senha de todos os usuário, pois as vezes as pessoas esquecem;
+
+2) Criar um menu agrupador chamado "Créditos":
+2.1) Dentro dele mover os os itens de menu: "Lançamento de créditos", "Lançamento em Lote", "Solicitação de créditos", "Solicitação por ramo";
+
+
+--- ajustes 6 ----
+
+1) Criar um menu agrupador chamado "Segurança":
+1.1) Dentro dele agrupar os seguintes itens de menu: Controle de Usuários, Acessos, Alterar minha senha
+
+2) Na opção de menu "Configurações":
+2.1) Criar uma área "Grupo Escoteiro", e dentro dessa área, ter campos para configurar/informar:
+2.1.1) Nome do Grupo Escoteiro;
+2.1.2) Numeral / UF;
+2.1.3) CNPJ;
+2.1.4) Endereço completo;
+2.2) Em todos os relatórios do sistema, imprimir no cabeçalho essas informações do Grupo Escoteiro, crie um padrão bem bacana;
+2.2) Altere ou crie um .MD para que sempre que for feito um novo relatório, imprimir essas informações;
+2.3) Altere também os relatórios atuais;
+
+
+--- ajustes 7 ----
+
+1) Ainda na opção de menu "Configurações":
+1.1) Na área "Grupo Escoteiro", criar uma forma de escolher uma imagem que servirá de logotipo para os relatórios;
+1.2) Preparar os relatórios para exibirem esse logotipo, ajustando seu tamanho conforme necessário;
+
+2) No menu lateral, logo abaixo da palavra "Scounta$" e "Financeiro", incluir o nome do grupo escoteiro e o seu numeral / UF;
+
+3) No relatório de Solicitação de créditos, ao lado do botão de <Imprimir relatório>, incluir um campo de "Observação:";
+3.1) Esse campo de observação imprimir após os registros de solicitação;
+
+4) Na tela de "Solicitação de créditos por ramo":
+4.1) Na coluna "Valor a usar";
+4.1.1) Caso o saldo seja maior que o valor da atividade, já preencher com o valor da atividade;
+4.1.2) Caso o saldo seja menor que o valor da atividade, preencher com o valor do saldo;
+4.1.3) Mas permitir alterar o valor em ambos os casos;
+
+5) Os itens de menu "Lançamento de crédito" e "Lançamento em lote" só podem estar visíveis para o usuário ADMIN ou usuário/associado com categoria "Dirigente";
+
+
+--- ajustes 8 ----
+
+1) Dentro do grupo de menus "Segurança", criar uma tela para "Controle de acesso de usuários ";
+1.1) ADMIN e usuários/associados com categoria "Dirigente" terão acesso total!
+1.2) Criar uma forma de configurar por categoria de associado ou associado individualmente;
+1.3) Configurar apenas para os usuários/associados com categoria "Chefe de Sessão" e "Chefe Assistente";
+1.4) Crie uma forma para apresentar todos os itens de menu e para que o usuário ADMIN ou "Dirigente" possa permitir o revogar o acesso ao usuário/categoria;
+1.5) Crie um .MD que sempre que uma nova tela for criada, também criar a opção de controle de acesso nesse menu;
+
+2) Na tela de Controle de acesso de usuários:
+2.1) Remover a coluna "Observação" e não exibir a linha do grid quando a observação for "Somente administração."
+
+
+--- ajustes 9 ----
+
+1) Na tela de Solicitação de créditos por ramo:
+1.1) Ter uma opção/Botão <Marcar Todos> / <Desmarcar Todos> para marcar todos os registros da coluna "Usar";
+
+2) Na tela de cadastro de associados:
+2.1) Incluir uma barra com diversos filtros por: Sessão, Categoria, Ativos: Todos, Sim ou Não, Recebe Crédito: Todos, Sim ou Não
+
+3) Na tela de cadastro de atividades:
+3.1) Incluir um filtro por: Sessão, Mês (com opção de escolher Todos) e Ano;
+
+4) No cadastro de atividades:
+4.1) Quando o usuário/associado for ADMIN ou "Dirigente" habilitar o filtro por sessão e permitir filtrar por qualquer uma;
+4.2) Quando o usuário/associado for "Chefe de Sessão" ou "Assistente", já trazer no filtro por sessão selecionado a mesma sessão do usuário/associado (ASS_FK_SESSAO) e não permitir alterar o filtro;
+
+
+5) Na tela de Solicitação de créditos por ramo:
+5.1) Quando já existirem solicitações para uma atividade selecionada, não permitir gerar novas para o mesmo associado/atividade, quando isso for necessário, 
+     o usuário deverá usar a outra tela de solicitação de crédito individual.
+
+6) Na tela de Solicitação de créditos:
+6.1) Incluir um filtro na tela por: Atividade, Chefe de Sessão
+
+
+--- ajustes 10 ----
+
+1) Dentro grupo de menu "Créditos", criar uma nova tela: Pagamento de créditos:
+1.1) Trazer filtro inicial por: Chefe de Sessão e Atividade;
+1.2) Irá carregar numa table/grid as solicitações de créditos lançadas anteriormente da sessão e da atividade selecionada;
+1.2.1) Com as seguintes colunas: Pagar (checkbox), Nome do Associado, Nº Inscrição UEB, Valor Utilizado (com opção para alterar);
+1.3) Um botão <Baixar Créditos>;
+1.3.1) Ao clicar no botão, baixar as solicitações de crdito marcadas na coluna "Pagar" e valor utilizado maior que zero;
+1.3.1.1) Criar campos na tabela SOLCREDITO, (SCR_VALOR_BAIXADO), (SCR_DATA_BAIXA), (SCR_FK_AUTORIZADOR, FK da tabela ASSOCIADO, do usuário logado no sistema);
+
+2) Na tela de lançamentos de créditos:
+2.1) Não permitir lançar créditos para associados inativos (caso isso já não esteja fazendo);
+
+3) Na tela de solicitação de créditos:
+3.1) Não permitir lançar solicitação de créditos para associados inativos (caso isso já não esteja fazendo);
+
+2) Na tela de início/dashboard:
+2.1) Na grid de "Saldo por associado" trazer apenas associados com categoria "Beneficiário" e que estejam ativos;
+2.2) No total dos associados: somente os ativos, discriminar o nº total de dirigentes, nº de assistentes, nº de chefes de sessão, nº de beneficiários;
+2.3) Além de exibir o Saldo Disponível, exibir o Total de Créditos Lançados, Créditos Solicitados
+
+
+--- ajustes 11 ----
+
+1) Na tela de lançamentos de crédito:
+1.1) Incluir o filtro por Sessão da mesma forma como tem na tela de lançamentos de crédito em lote;
+
+2) Na tela de lançamentos de crédito e na tela de lançamentos de crédito em lote:
+2.1) Criar uma coluna na table/grid informando se aquele crédito já foi reservado ou comsumido em alguma solicitação;
+
+3) Na tela de lançamentos de crédito e na tela de lançamentos de crédito em lote:
+3.1) Adicionar um filtro ao lado do filtro por Sessão para filtrar o uso dos créditos com as opções que você criou para a table/grid;
+
+4) Na tela de lançamentos de crédito e na tela de lançamentos de crédito em lote:
+4.1) Depois que for feita uma baixa de créditos para uma atividade, quer dizer que ela foi encerrada e não pode mais ser selecionada para novos lançamentos de crédito;
+
+
+--- ajustes 11 ----
+
+1) Quero mudar a tela "Início":
+1.1) Remover a table/grid de Saldo por associado, e todas as áreas de: Percentual de crédito, Saldo disponível, Associados e Eventos;
+1.2) Criar:
+1.2.1) Incluir um componente do tipo Calendário, com possibilidade de navegação entre meses e anos, visualização do mês e:
+1.2.1.1) Destacar o dia atual;
+1.2.1.2) Destacar os dias que tenham atividade com outra cor;
+1.2.1.3) Ao lado do calendário exibir aa atividades cadastradas (independente de qual sessão, aqui qualquer usuário poderá visualizar);
+1.2.1.3.1) Se tiver mais de uma atividade no dia, listar, destacando a descrição da atividade, e de qual sessão ela é;
+
+2) Ao cadastrar uma nova atividade (tabela ATIVIDADE), e quando o usuário NÃO for ADMIN ou usuário/associado da categoria "Dirigente", 
+   já deve vir preenchido a sessão (campo ATI_FK_SESSAO) com a sessão do usuário/associado logado e não permitir alterar;
+   
+3) Implemente um novo menu agrupador "Ferramentas":
+3.1) Dentro desse grupo, um item de menu "Importação de Associados do PAXTU";
+3.1.1) Esse novo menu chamará uma tela onde vai ter um campo para informar e carregar um arquivo JSON no formato JSON (exemplo em anexo);
+3.1.1.1) Exemplo:
+{
+  "ASS_NOME": "ALISSA GOMES DOS SANTOS",
+  "ASS_INSCRICAO_UEB": "1562429/3",
+  "RAM_NOME": "Escoteiro",
+  "ASS_FK_CATEGORIA": "Não se aplica"
+}
+
+3.1.2) Fazer uma rotina para ler esse arquivo e incluir/alterar o cadastro de associados (tabela ASSOCIADO);
+3.1.2.1) Quando o campo "ASS_FK_CATEGORIA" for "Não se aplica", significa que o associado é da categoria "Beneficiário"
+3.1.2.2) Prever a mudança do associado entre os ramos, ele pode ser Lobinho e agora passar pro ramo Escoteiro;
+3.1.2.3) Prever a mudança da categoria do associado, ele pode ser um Assistente e passar a ser Chefe de Sessão;
+
+3.1.3) Muito importante! Quando um associado que já está cadastrado não vier nesse arquivo, significa que ele foi inativado no sistema de onde ele foi importado, 
+       então, alterar o status do cadastro de associado dele de Ativo para Inativo;
+	   
+	   
+--- ajustes 12 ----
+
+1) Preciso melhorar a forma de Solicitação de créditos que é o cerne do sistema, pois os usuários acharam confuso;
+
+Pense num Pedido de Venda, eu tenho o cabeçalho com informações de data, cliente, condição de pagamento e os itens que compoem o pedido.
+
+Vamos fazer a tela de Solicitação de Créditos na mesma ideia que o pedido:
+1) Solicitação de crédito com Data, Chefe de Seção, Atividade, Valor Total e Situação;
+1.1) Depois abaixo, a table/grid com a lista de associados ativos, (com as mesmas colunas da tela de solicitação de crédito por ramo);
+1.2) Ao gravar a solicitação, salvar com situação "Aberta";
+1.3) Depois na tela de baixa de créditos, manter as opções/filtros de "Pendente de autorização|Autorizadas|Baixas realizadas";
+1.3.1) Mas com um porém, não irá mais autorizar/rejeitar/baixar por associado, mas sim toda a solicitação;
+1.4) Depois que a solicitação foi Autorizada, Rejeitada ou Baixada na tela de baixa de créditos, ela não pode mais ser alterada na tela de solicitação de créditos.
+
+Crie um prompt pro CODEX implementar pra mim.
+
+
+--- ajustes 13 ----
+
+1) Na agenda da tela de início:
+1.1) na lista de atividades que fica a direita do calendário, cada seção seja apresentada de uma cor diferente, para melhorar a visualização;
+1.2) De repente uma forma de configurar a cor no próprio cadastro de seções;
+1.2.1) Já gravar com as cores padrões de cada seção: 
+1.2.1.1) TROPA FÊNIX: VERDE
+1.2.1.2) ALCATEIA SEONEE e ALCATEIA WAIGUNGA: LARANJA
+1.2.1.3) TROPA MASSAI: BORDÔ
+1.2.1.4) CLÃ DRAGÕES DO VALE: VERMELHO
+
+
+--- ajustes 14 ----
+
+1) Na tela de Início:
+
+1.1) Adicionar um bloco com um resumo das próximas atividades (data final menor ou igual a data atual);
+1.1.1) Exibir no máximo 2 atividades, mostrar a descrição, datas, custo individual, valor total solicitado de créditos pra atividade;
+1.1.2) Exibir um botão de atalho pro cadastro das atividades;
+1.2) Quando o usuário/associado for ADMIN ou "Dirigente" exibir as atividades de todas as seções, exibindo a seção dentro do bloco;
+1.3) Quando o usuário/associado NÃO for ADMIN e nem "Dirigente" exibir apenas as atividades da seção do usuário/associado logado;
+
+1.2) Adicionar um bloco com o resumo das solicitações de crédito;
+1.2.1) Nº de solicitações em aberto;
+1.2.2) Nº de solicitações rejeitadas;
+1.2.3) Nº de solicitações autorizadas;
+1.2.4) Nº de solicitações baixadas/pagas;
+1.2.5) Exibir um botão de atalho pra tela de solicitação de créditos;
+1.3) Quando o usuário/associado for ADMIN ou "Dirigente" exibir o resumo de todas as solicitações de crédito;
+1.4) Quando o usuário/associado NÃO for ADMIN e nem "Dirigente" exibir apenas as solicitações de crédito da seção do usuário/associado logado;
+
+
+--- ajustes 15 ----
+
+Preciso criar um esquema de notificações:
+
+1) O usuário/chefe de sessão faz uma solicitação de crédito;
+1.1) Um outro usuário/chefe/dirigente aprova ou rejeita e depois faz o pagamento dos créditos, fazendo um PIX do valor total para o chefe de sessão;
+
+2) Queria algo como, quando o usuário/chefe de sessão faz login no sistema ou até mesmo se ele já estiver logado usando o sistema, um ícone como um "sininho" aparecesse
+na barra superior, ao lado esquerdo do nome do usuário, um sininho com uma bolinha vermelha significando que existem notificações não lidas.
+
+3) E ao clicar no ícone seja exibido a mensagem de que a solicitação de crédito foi rejeitada ou aprovada e feito o pagamento
+3.1) Exibir nessa mensagem:
+3.1.1) O código e a data da solicitação de crédito;
+3.1.2) A descrição da atividade;
+3.1.3) Chefe de seção que solicitou;
+3.1.4) Nº de associados que solicitaram créditos;
+3.1.5) Valor total da solicitação;
+3.1.6) Situação da solicitação (Aberta, Rejeitada, Autorizada, Paga);
+3.1.7) Data e nome do usuário/chefe/dirigente que autorizou;
+
+
+--- ajustes 16 ----
+
+1) Na tela de cadastro de Atividades:
+1.1) Ter uma opção para cancelar a atividade, pedir confirmação para cancelar;
+1.2) Criar o campo "Situação" (ATI_SITUACAO) na tabela de atividades (ATIVIDADE);
+1.3) Sempre que uma atividade é criada a situação será aberta;
+1.4) Não permitir criar solicitações de crédito de atividades canceladas;
+1.5) O mais importante: Ao cancelar uma atividade, cancelar também as solicitações de crédito criadas para essa atividade (criar a situação "Cancelada" para a solicitação, tabela SOLCREDITO_DOC)
+1.5.1) Se existir uma solicitação Rejeitada não fazer nada;
+1.5.2) Se existir uma solicitação Autorizada, cancelar a reserva dos créditos dela;
+1.5.3) Se a solicitação foi Baixada, os créditos dela devem ser estornados;
+1.5.3.1) Aqui, veja se é interessante criar uma situação ESTORNADAS na tabela SOLCREDITO_DOC e um controle na tela de Baixas de Credito para filtrar as Estornadas, isso ao lado do botão <Baixas Realizadas>
+
+
+--- ajustes 17 ----
+
+Iremos implementar um histórico/ocorrências dos associados.
+Registrar isso numa tabela e criar uma nova tela para "Consultar histórico associado";
+Sugestão da tabela: Nome: HISTASSOCIADO (ID, HAS_FK_ASSOCIADO, HAS_DATA_HORA, HAS_FATO_GERADOR, HAS_FK_USUARIO (que é um associado também), HAS_TEXTO);
+
+Campo HAS_FATO_GERADOR: (Lançamento de crédito, Solicitação de crédito, Crédito autorizado, Crédito rejeitado, Atividade cancelada, Baixa de crédito)
+
+1) Criar um agrupamento de menu chamado "Associado";
+1.1) Dentro desse agrupamento mover o menu que vai pro cadastro de associado, chamar esse menu apenas de "Cadastro";
+1.2) Dentro desse agrupamento criar um novo menu "Consultar Histórico" para chamar a nova tela;
+
+1.3) Nessa tabela irá registrar sempre que um lançamento de crédito for feito, gravando: 
+     - Data/Hora, associado (beneficiário), usuario/dirigente que lançou, fato gerador, e no campo de texto do histórico: Qual o evento que gerou o crédito, nº de tickets vendidos e o valor total;
+	   Ex.: Valor total de R$ 50,00. Referente a 10 Tickets vendidos no evento NOITE DO HAMBURGUER;
+	 
+1.4) Nessa tabela também irá registrar sempre que uma solicitação de crédito for feito, gravando: 
+     - Data/Hora, associado (beneficiário), usuario/chefe que solicitou, fato gerador, e no campo de texto do histórico: Qual chefe de seção solicito o crédito, para qual atividade e valor solicitado;
+	   Ex.: Valor solicitado de R$ 20,00 pelo Chefe de seção JEAN FABIO FUCHS para a Atividade ACAMPAMENTO;
+	   
+1.5) Nessa tabela também irá registrar quando uma solicitação de crédito foi autorizada, rejeitada e dado baixa, gravando: 
+     - Data/Hora, associado (beneficiário), usuario/dirigente que aprovou/rejeitou/baixou, fato gerador, e no campo de texto do histórico: valor autorizado ou rejeitado ou baixado;
+	   Ex.: Valor solicitado de R$ 20,00 pelo chefe de seção JEAN FABIO FUCHS para a Atividade ACAMPAMENTO: aprovado/rejeitado/baxiado 
+	   
+1.6) Nessa tabela também irá registrar quando uma atividade foi cancelada e o crédito foi estornado/devolvido;
+     - Data/Hora, associado (beneficiário), usuario que cancelou a atividade, fato gerador, e no campo de texto do histórico: valor estornado/devolvido;
+	   Ex.: Atividade Cancelada! Valor solicitado de R$ 20,00 pelo chefe de seção JEAN FABIO FUCHS para a Atividade ACAMPAMENTO devolvido/estornado;
+	   
+1.7) Quero que os valores no texto do histórico fiquem em negritos:
+1.7.1) Ex.: Valor solicitado de R$ 20,00 pelo Chefe de seção JEAN FABIO FUCHS para a Atividade ACAMPAMENTO;
+1.7.1.1) Onde R$ 20,00, JEAN FABIO FUCHS e ACAMPAMENTO;
+1.8) Quero que na tela traga uma table/grid com os associados, e a medida que o usuário navegar pelos associados, exiba abaixo uma outra table/grid com os históricos.
+
+
+--- ajustes 18 ----
+
+A consulta de histórico ficou muito poluída exibindo o histórico abaixo da grid dos associados.
+
+1) Vamos mudar, fazer a tela de consulta de histórico como o cadastro de associados, mas com um botão que irá abrir uma tela modal e exibirá a grid/table de histórico.
+2) Na tela de consulta de histórico de associados:
+2.1) Só apresentar os associados da categoria "Beneficiário";
+
+
+--- ajustes 19 ----
+
+1) No cadastro de atividades:
+1.1) Após digitar a data inicial, setar a mesma na data final;
+1.2) Na grid, criar uma coluna informativa, baseada na data do dia, dizendo qual o status da atividade:
+1.2.1) Se a data final da atividade for menor que a data atual, exibir "Encerrada";
+1.2.2) Se a data final da atividade for maior que a data atual, exibir "Programada";
+1.2.3) Se a data atual estiver entre a data inicial e a data final da atividade, exibir "Em andamento";
+1.2.4) Exibir esse status com o tradicional contorno colorido e arredondado;
+
+2) Ajuste mas colunas das grids:
+2.1) Sempre que tiver uma coluna tipo "Sim" ou "Não", como a coluna Ativo, Status, situação, Categoria, 
+     exibir essa informação colorida (cores diferenciadas pra cada texto diferente) com a borda arredondada (igual a coluna "Fato Gerador" da consulta de histórico de associado);
+	 
+	 
+--- ajustes 20 ----	 
+
+1) Ajustes importantes no componente 3TonDataGrid:
+1.1) Ajustar todas as colunas ao entrar na tela;
+1.2) Ter uma forma de salvar por usuário, o estado da grid e das suas colunas, posições, larguras, ordenação, agrupamento, etc;
+1.2.1) Salvar o estado após sair da tela e carregar ao entrar;
+1.2.2) Avalie se é melhor salvar no Banco de dados ou outra estrutura mais rápida e acessível;
+
+
+--- ajustes 21 ----	 
+
+1) Ajustes no Controle de acesso de usuários:
+1.1) Preciso mudar a lógica de acesso as telas:
+1.2) O usuário ADMIN terá acesso total ao sistema, sem restrições;
+1.3) Na tela de Controle de acesso de usuários, incluir o "Dirigente" no filtro por Categoria;
+1.3.1) Pois entre os Dirigentes, vai ter o Diretor de Métodos, Administrativos e o Financeiros, entre outros, e só o Diretor Financeiro terá acesso a alguns módulos os outros não;
+1.4) Então, as regras de controle de acesso aos menus passarão para os usuários/associados com categoria "Dirigente".
+
+
+--- ajustes 22 ----	 
+
+1) Ajustes altura das telas:
+1.1) Ex: Cadastro de ramos, seções e eventos, a tela está perfeitamente ajustada conforme a altura do monitor, mas outras telas como Associados, Atividades, 
+     Lançamento de Créditos e outras, os componentes da tela excedem a altura, por causa de filtros adicionados nas telas;
+1.1.1) Revisar as telas e ajustar a altura delas;
+
+2) Emissão de recibo de uso de créditos;
+2.1) Gerar um PDF com um recibo para cada associado sempre que um crédito for baixado;
+2.1.1) Dados do recibo: 
+2.1.1.1) Data da emissão;
+2.1.1.2) Nº Inscrição UEB - Nome do Associado;
+2.1.1.3) Descrição da Atividade - Data inicial e final da atividade - Valor da atividade;
+2.1.1.4) Valor utilizado de crédito (pois nem sempre terá o valor integral);
+2.1.1.5) Crédito utilizado do Evento "Nome do evento"
+2.1.2) Abaixo perto do rodapé, linha para assinatura:
+____________________________          ____________________________
+     Diretor Presidente                    Diretor Financeiro     
+
+Crie um prompt pro Cursor fazer isso pra mim. E durante a análise sugira melhorias e features que eu possa ter esquecido e que possam enriquecer a solução.
+
+Encontrei um problema: 
+- O associado BERNARDO BORGES DE OLIVEIRA tinha R$ 65,00 de créditos, foram solicitados R$ 25,00 para a atividade TRAVESSIA DOS ROTAS.
+No recibo ficou discriminado assim:
+
+Saldo anterior disponível:        R$ 40,00
+Créditos utilizados:              R$ 25,00
+Saldo disponível após utilização: R$ 40,00
+
+Ou seja, o Saldo anterior disponível deveria ser R$ 65,00, mas está sempre apresentando valor igual ao Saldo disponível após utilização.
+
+
+--- ajustes 23 ----
+
+Temos o componente de table/grid nas telas, no topo desse componente tem a barra de ferramentas com opções de configuração para as colunas, exportação, etc.
+Em algumas telas, quando permitido, aparece o botão de <+Incluir>.
+Hoje as opções de alterar e excluir só ficam aparentes no menu popup acessado com o botão direito do mouse.
+Então, fazer a mesma coisa incluindo nessa barra os botões de <Alterar> e <Excluir> quando o componente permitir.
+Na tela de solicitação de créditos, adicionar na barra a opção de consultar detalhes, como já tem no menu popup.
+Na tela de baixa de créditos, adiciona na barra a ação equivalente conforme o filtro acima de Pendente de autorização|Autorizadas|Baixas realizadas|Estornadas|Canceladas.
+
+
+--- ajustes 24 ----
+
+1) Quando um usuário/associado/dirigente que tem acesso a tela de baixa de créditos e existir alguma solicitação em aberto, deve gerar uma notificação para ele, 
+   da mesma forma que gera notificação pro usuario/chefe de sessão.
+   
+   
+--- ajustes 25 ----
+
+Na tela de início: Próximas atividades
+1) Listar as atividades usando uma table/grid (não quero a 3TonDataGrid, pode ser uma nativa da MUI, densidade compacta);
+1.1) Listar, descrição da Atividade, data de inicio, custo individual, Total solicitado e nome da sessão (só quando usuário/associado for ADMIN ou Dirigente);
+1.2) Se necessário, pode encolher um pouco o bloco das Solicitações de crédito da tela de início.
+
+Quero um aproveitamento maior da largura da tela.
+
+
+--- ajustes 26 ----
+
+1) Na tela de consulta de histórico de associados:
+1.1) Incluir filtro para Sessão;
+1.2) No componente de pesquisa TagSearchPanel dessa tela, sempre vem com uma tag "Nome - Padrão", remover essa tag;
+
+2) Na tela de cadastro de atividades:
+2.1) Incluir filtro por Situação e Status;
+
+3) Na tela de solicitações de crédito:
+3.1) Incluir filtro por Sessão, Atividade, Situação, mês e ano;
+
+4) Na tela de usuários:
+4.1) Incluir filtro por Perfil, Ativo;
+
+
+--- ajustes 27 ----
+
+1) Na tela de início:
+1.1) Bloco/table/grid "Próximas Atividades":
+1.1.1) Na coluna "Total solicitado" está somando o valor solicitado de atividades canceladas, corrigir!
+
+--- Nova funcionalidade ---
+
+Para a realização da atividade, a chefia da seção compra os mantimentos para a alimentação e materiais necessários para realizar a atividade.
+Então, preciso de uma tela para prestação de contas da atividade:
+Onde serão informados os associados participantes, e os itens que foram pagos/adquiridos.
+
+1) Criar um agrupador de menu: Atividades;
+1.1) Mover o menu que chama o cadastro de atividades pra dentro do agrupador e chamar de "Cadastro";
+1.2) Criar um novo menu: Prestação de contas;
+
+2) Nessa tela quero que tenha uma aba chamada "Participantes", onde serão listados os associados do tipo "Beneficiário" da seção;
+2.1) Ter uma coluna do tipo Checkbox para marcar se o associado participou da atividade;
+2.1) Uma coluna "Crédito utilizado" informando o valor do crédito solicitado pro associado pra atividade;
+2.2) caso o associado não solicitou crédito, ele pagou por ela, então ter a coluna "Valor Pago"
+2.3) Se o valor do crédito solicitado for menor que o valor da atividade, lançar na coluna "Valor Pago" a diferênca;
+
+2.4) A medida que os associados forem sendo marcados e os valores na grid atualizados, somar e apresentar o valor das receitas;
+
+Exemplo: Valor da atividade: R$ 30,00
+
++------------+-------------------+-------------------+------------+
+| Participou | Nome do associado | Crédito Utilizado | Valor Pago |
++------------+-------------------+-------------------+------------+
+| [x]        | JOÃO              |             30,00 |       0,00 |
+| [x]        | MARIA             |             20,00 |      10,00 |
+| [x]        | JOSÉ              |              0,00 |      30,00 |
+| [ ]        | PEDRO             |              0,00 |       0,00 |
++------------+-------------------+-------------------+------------+
+
+3) Ter uma outra aba chamada "Despesas";
+3.1) Ter uma table/grid com as colunas "Descrição", "Quantidade", "Valor Unitário" e "Valor Total";
+3.2) Calcular o valor total multiplicando aa quantidade pelo valor unitário;
+3.3) Ir somando o total das despesas e mostrar na tela, acima, subtraindo do total de créditos/valores pagos e calcular o saldo;
+
+4) Salvar essas informações em tabelas, documento de prestação de contas e itens da prestação com os associados;
+4.1) Após gravar a prestação de contas, ela fica com a situação/status "Aberta";
+4.1) Poder alterar quando o status ainda estiver como "Aberta";
+4.2) Ter um botão/opção "Aprovar" e outro para "Rejeitar" na tela, nas ações do menu e na barra de ferramentas da grid;
+4.3) As opções "Aprovar" e "Rejeitar" só podem ficsr visíveis para o usuário que também tem acesso a tela de baixa de créditos;
+4.4) Após aprovar ou rejeitar, ter opção/botão também para "Consultar".
+
+--- Ajustes Prestação de contas ---
+
+1) O alerta de divergências ocupa muito espaço, fazer ele exibir apenas o resumo, ex: "3 divergência(s) a resolver", aí se o usuário clicar em cima o alerta expande ou se retrai;
+2) Na aba de participantes, trazer automaticamente o valor da atividade na coluna "Valor pago" quando o associado não utilizou crédito;
+
+3) Na coluna "Valor pago" quero que:
+3.1) Se não for utilizado crédito, não quero que fique com o valor Sugerido, quero que fique já com o valor preenchido com o valor da atividade;
+3.2) Se tiver utilizado crédito, quero que fique na coluna Valor Pago o valor da atividade menos o o valor do crédito;
+3.3) Quero que a coluna Valor Pago fique editável;
+3.4) Quero que a soma no rodapé da coluna valor pago, some somente se a coluna "Participou" foi marcada;
+3.5) Na hora de gravar a prestação de contas, gravar somente os associados que tiveram a coluna "Participou" marcada;
+3.4) A coluna "Participou" marcada, determina quais associados serão gravados na prestação, e a soma da coluna crédito utilizado e valor pago;
+
+--- Ajustes Prestação de contas ---
+
+1) Na aba de despesas:
+1.1) A tela de incluir/alterar despesas, alterar a largura pela metade;
+1.2) Ao incluir uma despesa, permitir digitar uma categoria que não está na lista;
+1.3) Trazer o valor total na tela, que é a quantidade multiplicado pelo valor unitário;
+
+2) Na aba de outras receitas:
+2.1) A tela de incluir/alterar receitas, alterar a largura pela metade;
+
+3) Na aba Participantes:
+3.1) A tela de Editar pagamentos e observações, alterar a largura pela metade;
+3.2) Quero que automaticamente, todos os valores da coluna "Valor Pago" sejam confirmados e os valores efetivamente recebidos:
+3.2.1) Se o usuário precisar, ele acessa a tela de "Editar pagamentos e observações" e registra a justificativa!
+3.3) O objetivo é agilizar e simplificar.
+
+4) Ajuste cabeçalho tela Prestação de contas:
+4.1) Remover informações de: Ramo, Seção, Responsável pela prestação, Início da atividade, Fim da atividade;
+4.2) Incorporar as informações: Valor individual e Situação na mesma linha onde estão participantes, créditos utilizados, Valores pagos, etc;
+4.3) Colocar o Valor individual depois de Participantes e a Situação depois do Saldo;
+
+1) Esse alerta de divergência está fazendo a tela principal "scrollar";
+1.1) Remover a alerta de divergência;
+1.2) Criar uma coluna na grid/table dos participantes e exibir nessa coluna se existe a divergência, desenhar em vermelho com o ícone de advertência;
+1.3) Com isso, sobrará espaço no rodapé para alinhar melhor a grid, ajustar a tela para aproveitar a altura total sem scroll;
+
+
+--- ajustes filtros ---
+
+1) Na tela de Prestação de contas:
+1.1) Quando o usuário/associado for dirigente, permitir selecionar filtros por ramo e seção;
+1.1) Quando o usuário/associado NÃO for dirigente, já setar nos filtros de ramo e seção, o ramo e a seção do usuário/associado logado;
+
+2) Na tela de solicitação de créditos:
+2.1) Quando o usuário/associado for dirigente, permitir selecionar filtros seção;
+2.1) Quando o usuário/associado NÃO for dirigente, já setar no filtro de seção, a seção do usuário/associado logado;
+
+3) Se atentar sempre que for adicionado filtros por ramo, seção, pois quando o usuário/associado NÃO é dirigente, ele só pode ver, filtrar dados do seu ramo/seção;
+3.1) Registrar isso num .MD
+
+--- Ajuste Prestação de contas ---
+
+1) As vezes o chefe está apenas editando a prestação e deixa ela aberta pra finalizar em outra hora ou outro dia.
+1.1) Ao salvar a prestação, salvar com status/situação como "Rascunho";
+1.2) Criar um botão/opção na tela "Finalizar", aí a prestação ficará "Aberta";
+1.3) A prestação de contas só poderá ser editada enquanto estiver com a situação "Rascunho";
+1.4) A prestação de contas só poderá ser Aprovada ou Rejeitada quando estiver com a situação "Aberta";
+
+2) Na tela de prestação de contas:
+2.1) Quero que esse bloco de informações fique alinhado a esquerda da tela e as informações uma embaixo da outra.
+2.2) Tenho uma prestação que foi aprovada "Aprovação registrada por Administrador..." e tem várias linhas de texto dentro de bloco de alerta.
+Isso está ocupando muito espaço, fazer a mesma coisa como foi feito pro alerta de divergências, exibir apenas o resumo, aí se o usuário clicar em cima o alerta expande ou se retrai.
+
+
+--- Ajuste Histórico ---
+
+1) Na tela de Consultar histórico:
+1.1) Exibir uma coluna com o Nº Inscrição UEB do associado;
+1.2) Exibir uma coluna "Ativo" informando se o associado está ativo ou não;
+1.3) Exibir uma coluna informando o saldo de créditos disponível;
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Nova funcionalidade: Caixa das seções
+
+O caixa das seções pode ser alimentado de 3 formas:
+- Doações;
+- Vendas durante Eventos;
+- Saldo positivo das prestação de contas de atividades;
+
+O grupo escoteiro faz diversos eventos durante o ano, e no decorrer dos eventos, as seções tem liberdade de angariar fundos para um caixa que pode ser utilizado 
+para as atividades.
+
+Seria uma funcionalidade semelhante aos créditos dos associados, mas agora para cada seção.
+
+IMPORTANTE: A diretoria também pode angariar fundos, os dirigentes também participam vendendo algo durante o evento, 
+o resultado vai para o caixa do GRUPO ESCOTEIRO, e não especificamente para uma seção!
+
+A diretoria pode ainda, decidir inclusive, escolher dividir o seu valor com as seções!
+Então, tem que existir um caixa geral do grupo (que NÃO é a soma de todos os caixas das seções).
+
+Ex.: Evento - Festa-Junina
+- A tropa escoteira vai vender cachorro-quente;
+- A alcateia Seonee venderá brigadeiro;
+- A alcateia WAIGUNGA vai fazer uma pescaria;
+- A tropa sênior vai fazer o tiro ao alvo;
+- O clã pioneiro vai vender pipoca;
+- Diretoria (dirigentes) venderão bebidas;
+
+O que pode ocorrer também, duas ou mais seções se unirem para vender algo e depois terem o total dividido2
+
+PRESTAÇÃO DE CONTAS DE EVENTOS:
+
+- Durante o evento, as vendas podem ocorrem em pix, maquininha de cartão e dinheiro vivo.
+- No final do evento, a diretoria é responsável em somar o que cada seção vendeu, reembolsa eventuais custos e disponibiliza o saldo no caixa de cada seção.
+
+PRESTAÇÃO DE CONTAS DE ATIVIDADE:
+- Após a prestação de contas de uma atividade, quando ocorrer saldo positivo, esse valor pode também ir pro caixa da seção.
+- Se o saldo for negativo, retira-se o valor do caixa da seção para reembolsar os envolvidos na aquisição dos insumos.
+- Uma situação que também pode ocorrer é o rateio do saldo positivo para cada associado (beneficiário) da seção.
+
+Então na prestação de contas de atividades, o saldo positivo pode ir:
+- Caixa da seção;
+- Rateado o valor para cada associado que participou da atividade;
+
+Poderia-se aproveitar o cadastro de eventos, apenas criar um campo informando se esse evento:
+- Vai gerar crédito para os associado (funcionalidade atual);
+- Pode gerar caixa para a seção
+- Ou ambos
+
+Uma outra coisa, duas ou mais seções podem se unir pra um evento ou atividade e no final dividirem os custos e as despesas.
+Ex.: As duas alcateias fazem uma atividade de passagem de lobinhos pra tropa escoteira, geralmente só tem despesas.
+Nesse tipo atividade os pais são convidados, e só tem despesas, compra-se salgadinhos, refrigerante e bolo.
+Digamos que a alcateia Seonee terá dois lobinhos e a Waigunga cinco lobinhos, a Waigunga vai custear mais pois tem mais participantes.
+Aí usa-se o caixa da seção para custear.
+
+--- Próximo passo: ---
+
+Para a tela de Solicitação de Recursos do caixa:
+- Nesse caso nem sempre será atrelado a uma atividade.
+- Geralmente é pra outra coisa. Ex.: Compra de lembrancinhas de natal, chocolate para a páscoa, etc.
+- Desvincular a atividade da solicitação de recursos.
+
+Para utilizar um recurso do caixa para as atividades, pensei em algo assim:
+
+Na tela de solicitação de crédito:
+1) Apresentar o saldo atual do caixa da seção;
+2) Abrir opção para solicitar valor do caixa da seção, informando finalidade, etc;
+2.1) Ex.: Terá uma excursão, e o ônibus tem que ser pago adiantado, como é um valor alto, fica ruim um chefe adiantar esse valor e só receber depois da prestação de contas.
+
+--- Ajustes ---
+
+Na tela de "Solicitar recursos do caixa":
+1) Colocar os campos "Modalidade" e "Finalidade" na mesma linha;
+2) Colocar os campos "Categoria" e "Forma de liberação" na mesma linha;
+3) Colocar os campos "Data prevista de utilização" e "Prazo de comprovação" na mesma linha;
+4) Colocar as "Parcelas por caixa" num bloco e alinhar a direita;
+5) Alinhar os Anexos num bloco a direita e exibir/gerenciar os anexos numa table/grid;
+
+Crie um prompt pro CODEX fazer isso pra mim. E durante a análise sugira melhorias e features que eu possa ter esquecido e que possam enriquecer a solução.
+
+
+--- Nova Funcionalidade ----
+
+1) Autorizações de Atividade Externa
+
+1.1) Quando precisa?
+1.1.1) Sempre que a atividade vai ser feita fora do horário padrão de atividade na sede (no caso do GE Curt Hering, sábados, das 14h30 às 17h30);
+1.1.2) Sempre que a atividade vai ser feita fora do distrito;
+1.1.2.1) No caso do GE Curt Hering, os municípios que fazem parte do distrito são: Blumenau e Gaspar;
+1.1.2.1.1) Sugestão: Na tela de Configurações Gerais, ter campos pra informar o horário de funcionamento das atividades em sede e os municípios que fazem parte do distrito e o município do GE;
+1.1.3) Na tela de Configurações Gerais, ter campos pra informar o nome do "Diretor Presidente" e do Diretor de Métodos Educativos";
+
+2) O que criar?
+2.1) Uma tela com a lista de autorizações de atividade;
+2.2) Uma tela para informar os dados da atividade e gravar;
+2.2.1) Gerar um PDF que será carregado no gov.br para ser assinado digitalmente;
+2.2.2) Ter uma opção para carregar o arquivo PDF assinado no registro da autorização;
+2.2.3) Ter opção para excluir o PDF anexado, pois 3 pessoas irão assiná-lo, e no final, apenas um único PDF ficará assinado, aquele com as 3 assinaturas;
+
+3) Campos da tela de autorização:
+- Descrição da ATIVIDADE;
+- LOCAL (município);
+- ENDEREÇO completo;
+- DATA inicial e data final;
+- HORÁRIO de início e fim (descritivo) Ex.: "Das 8h de sábado até às 11h de domingo";
+- TRANSPORTE (descrivo) Ex.: "Pais levam e buscam no local da atividade";
+- PARTICIPANTES (aqui, abrir uma seleção para marcar os associados da seção. Seção igual a seção do associado/usuário/chefe logado); 
+- CHEFES ASSISTENTES (aqui, abrir uma seleção para marcar os chefes assistentes da seção. Seção igual a seção do associado/usuário/chefe logado);
+- Coloque os participantes e os chefes assistentes em abas.
+
+1) Melhorias:
+
+1.1) Configurações gerais:
+1.1.1) Vamos separar os seguintes blocos em abas: Grupo Escoteiro, Atividades e Autorizações, Responsáveis institucionais;
+1.1.2) Os blocos "Crédito" e "Prestação de contas de atividades" coloque numa aba chamada Financeiro;
+1.2) Na área "Grupo Escoteiro", criar uma forma de escolher uma imagem que servirá de logotipo da UNIÃO DOS ESCOTEIROS DO BRASIL, também para os relatórios;
+
+2) Existem algumas regras para as atividades:
+2.1) Quando a atividade será realizada em sede dentro do horário regular, não precisa autorização;
+2.2) Quando a atividade será realizada em sede mas fora do horário regular, precisa de autorização solicitada com 7 dias de antecedência;
+2.3) Quando a atividade será realizada FORA DA SEDE, independente do horário regular, precisa de autorização solicitada com 15 dias de antecedência;
+2.4) Quando a atividade será realizada FORA DO DISTRITO, independente do horário regular, precisa de autorização solicitada com 21 dias de antecedência;
+
+Validar isso na hora de solicitar autorização e na hora de cadastrar atividades, e não permitir deixar gravar o cadastro ou a solicitação.
+
+--- Ajustes ---
+
+1) Nas configurações gerais:
+1.1) Aba responsáveis institucionais, carregar apenas os associados categoria dirigente no campo Diretor Presidente e Diretor de Metódos Educativos;
+1.2) Abas "Grupo Escoteiro" e "Atividades e Autorizações", alguns campos ficaram muito "grudados" uns nos outros. Espaçar um pouco entre eles.
+
+2) No cadastro de atividades:
+2.1) No campo "Local da atividade" trazer por padrão "Na sede do Grupo Escoteiro";
+2.2) Trazer o campo "Local da atividade" antes do "Município/UF" e só habilitar o município se o local da atividade for "Fora da sede do Grupo Escoteiro";
+2.3) Nos campos "Hora inicial" e "Hora final" trazer preenchido o horário regular do Grupo escoteiro;
+
+-- Novo Layout ---
+Na tela de edição de autorização de atividades externas:
+
+1) Preciso que seja criada uma opção para emitir o relatório padrão de autorização de atividade externa.
+1.1) Esse modelo será o padrão, o que foi criado pelo CODEX podemos deixar como um outro modelo, secundário, podemos chamá-lo de Autorização Detalhada;
+1.2) Mas o modelo que será salvo no BD e assinado pelos chefes será esse padrão.
+1.3) Criar uma opções/botões na aba "Documentos e assinaturas" para emitir o modelo padrão ou detalhado.
+
+2) Ajuste layout autorização:
+
+2.1) O texto no início deve ser:
+"Pela presente autorização, <NOME DO ASSOCIADO>, registro UEB sob nº <Nº REGISTRO UEB>, chefe de seção da <NOME DA SESSÃO> deste Grupo Escoteiro a realizarem a seguinte atividade:"
+2.2) Ajustar as imagens do cabeçalho, levando elas um pouco mais pros lados para o texto do endereço caber todo dentro
+2.3) A primeira linha do cabeçalho tem que ser: UNIÃO DOS ESCOTEIROS DO BRASIL
+2.4) Não precisa exibir o nome do distrito;
+
+Na tela de autorização de atividade externa:
+1) Quero que a seção participante seja uma aba especifica para isso, com possibilidade de selecionar os participantes da outra seção;
+2) Ajustar a emissão da autorização detalhada, para listar os participantes da outra seção;
+3) Ajustar a emissão da autorização padrão para onde descreve "PARTICIPANTES: Patrulheiros e chefia." acrescente "e jovens da <NOME SEÇÃO PARTICIPANTE>
+4) Hoje apenas usuário ADMIN ou dirigente conseguem adicionar uma outra seção participante na autorização;
+4.1) Quero que o chefe de seção tenha essa possibilidade também, de poder adicionar seção participante;
+
+5) Agora vem o pulo do gato:
+5.1) Quando uma autorização é solicitada e tem uma seção particiante:
+5.1.1) Quero que ao FINALIZAR essa solicitação, seja gerado uma outra autorização, com a mesma atividade, mesmos dados, mas para a seção/ramo/chefe de seção da SEÇÃO PARTICIPANTE;
+5.1.2) E os jovens que foram selecionados na autorização de origem, já venham marcados nos participantes da autorização de cópia;
+
+
+
+--- Padronização visual ---
+
+Crie um prompt pro CODEX fazer isso pra mim. E durante a análise sugira melhorias e features que eu possa ter esquecido e que possam enriquecer a solução.
+
+Sobre as autorizações de atividade externa:
+
+As pessoas que irão usar o sistema, são leigas.
+Quero uma interface fácil, intuitiva, que o usuário possa "bater o olho" e saber qual o próximo passo que ele precisa dar.
+E os passos são os seguintes:
+
+1) Usuário preenche os dados da área esquerda da tela;
+2) Seleciona os participantes e os chefes assistentes;
+3) Seleciona e inclui uma seção participante (quando necessário, passo opcional);
+4) Pode clicar em "Salvar Rascunho";
+5) Depois disso pode alterar o documento enquanto estiver em rascunho;
+6) Depois ele emite o PDF do relatório da autorização padrão (autorização detalhada é opcional e pode ficar disponível sempre);
+7) Abre o site do GOV.BR, assina o documento;
+8) Anexa o PDF do documento da autorização padrão;
+8.1) Pode inclusive exibir a table/grid da conferência manual das assinaturas;
+9) A opção de alterar e poder substituir o PDF assinado precisa ficar disponível, pois o usuário pode ter errado um dado e visto isso depois de assinar (acontece sempre);
+10) Depois de conferir tudo, os dados, a assinatura, ter anexado o PDF, clica em Finalizar;
+11) Aí para usuário ADMIN ou dirigente, fica disponível a opção de "Registrar Parecer";
+12) Depois segue as assinaturas e as conferências;
+13) Está tudo certo, todos assinaram, assinaturas conferidas, a situação da autorização fica como Autorizada;
+
+Foi criado um botão "Atualizar Situação" que não faz nada!
+Preciso que seja revisto todo o processo.
+
+--- AJUSTES ---
+
+No cadastro de autorização de atividade externa:
+1) Ao digitar a data inicial, copiar pra data final;
+2) Trazer no horário inicial e final, os horários regulares da configuração geral;
+3) Os itens de checkbox "Dados da atividade", "Participantes e chefia", etc, que estão no topo da tela, colocar num bloco a esquerda da tela;
+4) No bloco "PRÓXIMO PASSO":
+4.1) Colocar a linha abaixo, Ex.: "Conferir assinaturas" e "Responsável pela ação · Diretoria responsável pela conferência ou ADMIN", na mesma linha do "PRÓXIMO PASSO";
+
+--- Ajustes ---
+
+Revisar telas:
+- Revisar espaçamentos entre campos, alguns campos ficaram muito "grudados" uns nos outros. Espaçar um pouco entre eles.
+
+Padronizar botões:
+1) Vamos criar um padrão de apresentação:
+1.1) Na barra de ferramentas do componente 3TonDataGrid:
+1.1.1) O botão de Filtros sempre ficará na primeira posição;
+1.1.1.1) Quando tiver filtros ativos, exibir um botão ao lado para limpar os filtros;
+1.1.1.1.1) Gostei do botão de filtros da tela de "Autorizações de Atividades Externas"
+
+--- Ajustes ---
+Encontrei uma incongruência no processo da autorização de atividade externa.
+1) Após o chefe finalizar e enviar pra diretoria, alguém de lá Difere ou não, e aí começam as substituição dos PDFs assinados;
+1.1) Problema que eu tinha duas assinaturas conferidas nos signatários e quando um PDF foi substituído, pediu para conferir novamente as assinaturas;
+1.2) Isso deixou o processo dúbio, pois não sabemos em que pé estão as assinaturas e conferências;
+1.3) Preciso de algo bem específico, que mostre ao usuário o que está acontecendo e quem deve fazer o quê;
+1.4) Tipo, o chefe de sessão adicionou o PDF assinado por ele e finalizou e envio pra diretoria;
+1.5) Alguém da diretoria então irá Deferir ou Indeferir;
+1.6) O diretor de métodos educativos confere a assinatura do chefe de sessão;
+1.7) Baixa o PDF, assina e substitui;
+1.6) O diretor presidente confere a assinatura do diretor de métodos;
+1.7) Baixa o PDF, assina e substitui;
+1.8) O diretor presidente confere a assinatura e a autorização fica como AUTORIZADA.
+
+
+--- Ajustes ---
+Na tela de configurações Gerais:
+Vamos remover alguns dados redundantes:
+- Remover o campo "Nome da entidade escoteira", pois já tem "Nome do Grupo Escoteiro";
+- Remover o campo "Região escoteira";
+- Remover os campos "Site ou blog";
+- Remover essas informações do PDF da autorização padrão;
+
+No PDF da autorização padrão:
+- Ao invés de exibir o texto "Consulte o parecer e a situação da autorização no SCOUNTAS.", exibir sempre "[X] Diferida  [ ] Indiferida".
+
+Importante!!!
+1) Lembra que o chefe de seção pode elaborar a autorização, emitir o PDF AAE padrão e ainda assim precisar ajustar alguma coisa antes de enviar a diretoria para assinar?
+1.1) Então, esse passo não está mais funcionando. Corrigir!
+
+--- Ajustes ---
+1) Surgiu uma situação na AAE:
+1.1) O diretor de métodos viu um problema na autorização e a indeferiu;
+1.1.1) Nesse caso a atividade não foi proibida de ser realizada, mas apenas far-se-á um ajuste de informações;
+1.2) Penso em: ter um mecanismo para que o diretor de métodos ou o diretor presidente, retornem a autorização para o chefe de seção ajustar e reenviar para a diretoria;
+1.3) O que acha de, na tela onde se informa o parecer, ter uma opção para retornar a autorização pro chefe ajustar, informando o motivo e quando o chefe abrir a autorização ver o motivo, ver o que precisa ajustar.
+
+--- Ajustes ---
+1) No cadastro de atividades:
+1.1) Quando o usuário é ADMIN ou dirigente, campos "Participantes previstos", "Convidados previstos" aparecem, onde são utilizados esses campos?
+1.1.1) Se não são mais utilizados, remover;
+1.2) Campo "Responsável pela seção", para que serve? O responsável é o chefe da seção, o que acontece é que qualquer chefe da seção pode ser o responsável pela atividade;
+1.2.1) Permitir que outro usuário também possa editar esse campo;
+1.3) Campo "Adicionar seção participante": Por que apenas usuário admin ou dirigente pode adicionar?
+
+
+
+Crie um prompt pro CODEX fazer isso pra mim. E durante a análise sugira melhorias e features que eu possa ter esquecido e que possam enriquecer a solução.

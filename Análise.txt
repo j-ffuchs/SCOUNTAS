@@ -1,0 +1,165 @@
+Preciso criar um novo sistema.
+
+Ele irá controlar o financeiro do nosso grupo escoteiro.
+
+Todos os anos a gente faz vários eventos, e os escoteiros e adultos vendem tickets do evento.
+Alguns dos eventos: Noite do Hamburguer, Feira da Amizade, Risoto do 7 de Setembro, etc.
+
+Digamos que o jovem vende 10 tickets a R$ 50 cada, ele ganha 10% (percentual configurável) sobre os tickets vendidos.
+Esse valor entra pra ele como crédito que pode ser utilizado no pagamento de custos das atividades escoteiras, acampamentos, bivaques, excurssões, etc.
+
+Depois em uma atividade, o responsável do jovem pode solicitar o uso desses créditos.
+
+- Criar o projeto dentro da pasta C:\JFF\SCOUNTAS
+- Implementar backend/frontend usando Node e React;
+- Utilizar o mesmo framework CSS do projeto DESPESAS (pasta: C:\JFF\Despesas);
+- Ter opção para modo escuro nas telas;
+
+- O banco de dados que iremos usar será o PostGreSQL
+  host: localhost:5432
+  Database: ScountaS
+  Usuário: postgres
+  Senha: [REMOVIDA]
+
+Implementar:
+
+Todas as telas de inclusão, alteração de registros utilizar uma janela modal.
+
+1) Cadastro de ramos (tabela: RAMO) (campos: ID_RAMO (PK), RAM_NOME (nome). Publicar no BD: (Fihotes, Lobinho, Escoteiro, Sênior, Pioneiro);
+
+2) Cadastro de seções (tabela: SESSAO) (campos: ID_SESSAO (PK), SES_NOME (nome), SES_FK_RAMO (FK da tabela RAMO);
+
+3) Cadastro de associado (tabela: ASSOCIADO) (campos: ID_ASSOCIADO (PK), ASS_INSCRICAO_UEB (Nº inscrição UEB), ASS_NOME (nome), ASS_FK_SESSAO (FK da tabela SESSAO), ASS_FK_CATEGORIA (com as opções: Beneficiário, Chefe de Seção, Assistente, Dirigente);
+
+4) Cadastro de responsável do associado (tabela: RESPONSAVEL) (campos: ID_RESPONSAVEL (PK), RES_INSCRICAO_UEB (Nº inscrição UEB), RES_NOME (nome), RES_FK_ASSOCIADO (FK da tabela ASSOCIADO);
+
+5) Cadastro de eventos (tabela: EVENTO) (campos: ID_EVENTO (PK), EVE_DESCRICAO (descrição), EVE_DATA_REAL (data da realização do evento), EVE_VALOR (valor do evento);
+
+6) Cadastro de atividades (tabela: ATIVIDADE) (campos: ID_ATIVIDADE (PK), ATI_FK_SESSAO (FK da tabela SESSAO), ATI_DESCRICAO (descrição), ATI_DATA_INI, ATI_DATA_FIN (data inicial e final da atividade), ATI_CUSTO_INDIV (custo individual);
+
+7) Lançamento de créditos (tabela: LANCREDITO) (campos: ID_LANCREDITO (PK), LCR_FK_ASSOCIADO (associado), LCR_FK_EVENTO (evento), LCR_DATA (data de lançamento, trazer do dia), 
+                                               LCR_NR_TICKETS (Nº Tickets), LCR_VALOR (buscar do cadastro do evento) LCR_VALOR_TOTAL (Valor total);
+7.1) Aqui abrir um combobox com os eventos cadastrados, e depois carregar os lançamentos de créditos equivalentes;
+7.2) Ao incluir/alterar um lançamento, informar o nº de tickets vendidos e multiplicar pelo valor do evento, ou permitir informar manualmente o valor do evento se o nr de tickets não for informado;
+
+8) Tela de Solicitação de Créditos (tabela: SOLCREDITO) (campos: ID_SOLCREDITO (PK), SCR_FK_RESPONSAVEL (FK da tabela Resposável), SCR_DATA (data solicitação), SCR_FK_ASSOCIADO (FK da tabela ASSOCIADO), 
+                                                         SCR_FK_ATIVIDADE (FK da tabela ATIVIDADE), SCR_VALOR (Valor da atividade)
+8.1) Nessa tela, após selecionar o responsável, trazer a lista de associados pertencentes a ele;
+8.2) Depois de escolher o associado, é possível saber de qual seção ele é, trazer então a lista de atividades dessa seção, trazer apenas as atividades com data maior ou igual que a data do dia;
+8.2) Depois de escolher a atividade, temos como saber o valor dela, então sugerir esse valor no campo SCR_VALOR;
+8.3) Se o valor da atividade for maior do que o saldo de créditos do associado, trazer o saldo;
+
+9) Esquema de login/usuários;
+9.1) Utilizar o mesmo esquema feito para o projeto DESPESAS (pasta: C:\JFF\Despesas);
+9.2) Todo usuário irá utilizar um código que é o nº da inscrição da UEB (União dos escoteiros do Brasil), então, 
+     apenas poderão se logar responsáveis e associados (que são da categoria: Chefe de Seção, Assistente, Dirigente);
+9.3) Então, teria que ter um usuário ADMIN, e os responsáveis e associados quando forem se logar, se não tiver senha ainda, solicitar.	 
+
+
+--- ajustes 1 ----
+
+1) Cadastros de Ramos:
+1.1) Criar um campo RAM_ATIVO na tabela RAMO para indicar se está ativo e exibir na tela de cadastro e na table/grid;
+
+2) Cadastros de Seções:
+2.1) Criar um campo SES_ATIVO na tabela SESSAO para indicar se está ativo e exibir na tela de cadastro e na table/grid;
+
+3) Cadastros de Associados:
+3.1) Criar um campo ASS_ATIVO na tabela ASSOCIADO para indicar se está ativo e exibir na tela de cadastro e na table/grid;
+
+Cadastro de Responsáveis:
+- Remover o campo associado (RES_FK_ASSOCIADO) da tabela desse cadastro;
+
+Cadastro de associados:
+- Um campo flag para indicar se o mesmo é passível de receber créditos de eventos, a princípio apenas Beneficiários podem receber créditos
+- Criar o campo ASS_FK_RESPONSAVEL (FK da tabela Resposável)
+- Quando a categoria do associado for beneficiário, habilitar o campo para informar o seu responsável;
+
+
+--- ajustes 2 ----
+
+1) Cadastro de eventos:
+- Criar o campo EVE_PERCENTUAL na tabela EVENTO;
+- Nos Lançamentos de créditos, ao buscar o percentual pro associado, ir primeiro no cadastro do evento, 
+  se estiver zerado, buscar o percentual definido na tela de "Percentual de Crédito"
+
+2) Utilizar o mesmo esquema de pesquisar/filtrar os registros da table/grid, utilizando o componente TagSearchPanel;
+   Buscar do projeto 3TonON (pasta: C:\Mabiti\Fontes\3TonON\src\shared\components\TagSearchPanel;
+   Aplicar esse componente em todas as telas de table/grid;
+   
+3) Na tela atual de Solicitação de Créditos por Ramo:
+- Remover o campo responsável (SCR_FK_RESPONSAVEL) da tabela desse cadastro;
+- Incluir o campo responsável (SCR_FK_CHEFESESSAO -> FK da tabela ASSOCIADO, filtrando somente associados com categoria "Chefe de Seção");
+   
+3) Criar uma nova tela de Solicitação de Créditos por Ramo:
+3.1) Nessa tela, irá primeiramente solicitar o associado com categoria de "Chefe de Seção";
+3.2) Depois informar o campo da atividade (tabela ATIVIDADES), mas somente as atividades que sejam da mesma seção do "Chefe de Seção"
+3.3) Depois irá carregar uma lista (table) com todos os associados que são da mesma seção do "Chefe de Seção";
+3.4) Trazer somente na lista o associado que tenha saldo de créditos;
+3.5) Habilitar uma coluna editável nessa lista trazendo o valor do saldo de créditos;
+3.6) Criar uma coluna do tipo checkbox editável para dizer se quer usar o crédito;
+3.7) Um botão de confirmação na tela que ao ser clicado irá gerar um registro de solicitação de crédito para cada associado valor informado maior que zero e coluna checkbox marcada.
+   
+   
+--- ajustes 3 ----   
+
+1) Na tela atual de Solicitação de Créditos por Ramo:
+1.0) Criar uma opção/botão para imprimir um Relatório de solicitação de créditos por ramo/atividade:
+1.1) Gerar uma listagem na tela de todas as solicitações de crédito feitas para o ramo/atividade;
+1.2) No cabeçalho exibindo o nome do ramo, nome da seção, descrição da atividade e nº inscrição UEB e nome do "Chefe de Seção" que solicitou;
+1.2) Ordenado pelo nome do associado;
+1.3) Listando com as seguintes colunas: Nº Registro UEB, Nome, Data da Solicitação, Valor.
+1.4) Totalizar o valor no final;
+1.5) Um botão na tela para imprimir o relatório.
+
+
+--- ajustes 3 ----
+
+1) Na projeto 3TonON, (pasta: C:\Mabiti\Fontes\3TonON\src\shared\components\3TonDataGrid), tem um componente 3TonDataGrid, utilizar esse componente nas grid/tables;
+1.1) Criar/ajustar um arquivo .MD e registrar que sempre que for criar uma table/grid, utilizar o componente 3TonDataGrid;    
+
+2) No relatório de Solicitação de créditos, exibir a data inicial e final da atividade atrás da sua descrição;
+
+3) No cadastro de associados, alterar o campo responsável (ASS_FK_RESPONSAVEL) para ele ser opcional;
+
+4) Na tela de Solicitação de créditos por Ramo, trazer apenas os associados ativos;
+
+5) Criar uma nova tela de Lançamento de Créditos;
+5.1) A ideia é trazer a lista, da mesma forma como na tela de Solicitação de créditos por Ramo;
+5.2) Trazer apenas os associados ativos;
+5.3) Habilitar uma coluna para informar o nº de tickets vendidos, pegar esse número e multiplicar pelo % de comissão do evento, lançar esse valor numa coluna "Valor Total", permitir alterar a coluna "Valor Total".
+
+
+--- ajustes 4 ----
+
+1) Tela de % Percentual de crédito;
+1.1) Não precisa ter table/grid ali;
+1.2) Vamos transformar ela numa tela de Configurações Gerais;
+
+2) Ao efetuar o login, preciso que:
+2.1) Todo usuário (com exceção do ADMIN) irá se logar usando o seu "Nº inscrição UEB" (campo: ASS_INSCRICAO_UEB da tabela associado), ou seja, os associado serão os usuários do sistema;
+2.1.1) Mas não permitir que associados de categoria "Beneficiário" se logen no sistema;
+2.2) Caso o usuário (USU_LOGIN) não exista, ele precisa abrir a opção para fazer o primeiro acesso informando e confirmando a sua senha (hoje não faz isso);
+2.3) Gravar no campo USU_LOGIN o valor do campo ASS_INSCRICAO_UEB da tabela de associados;
+
+3) Após um usuário se logar no sistema;
+3.1) Se ele for o ADMIN, ele terá acesso a todas as telas do sistema;
+3.2) Quando um usuário se logar usando um Nº de Inscrição UEB" de associado (campo: ASS_INSCRICAO_UEB):
+3.2.1) Se ele for um associado categoria "Dirigente" ele terá todos os acessos igual ao ADMIN possui;
+3.2.2) Se ele for um associado categoria "Chefe de seção":
+3.2.2.1) Ao acessar a lista de associados, ele poderá ver apenas os associados que são da mesma seção que ele (campo: ASS_FK_SESSAO);
+
+
+--- ajustes 5 ----
+
+1) Criar uma tela de Controle de usuários:
+1.1) Apenas o usuário ADMIN e usuário/associado da categoria "Dirigente" poderá ter acesso;
+1.2) Nessa tela, listar todos os usuários e ter uma opção/botão para poder alterar a senha de todos os usuário, pois as vezes as pessoas esquecem;
+
+2) Criar um menu agrupador chamado "Créditos":
+2.1) Dentro dele mover os os itens de menu: "Lançamento de créditos", "Lançamento em Lote", "Solicitação de créditos", "Solicitação por ramo";
+
+
+--- ajustes 6 ----
+
+
